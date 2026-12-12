@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Complete Cork City Pubs Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          colors: {
+            stout: {
+              950: '#12100E',
+              900: '#1C1917',
+              800: '#292524',
+              700: '#44403C',
+            },
+            parchment: {
+              50: '#FDFBF7',
+              100: '#F7F3EB',
+              200: '#EFE8DA',
+              300: '#E2D7C3',
+            },
+            rebel: {
+              600: '#B91C1C',
+              700: '#991B1B',
+              800: '#7F1D1D',
+            },
+            emeraldPub: {
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+            goldPint: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for area pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth progress bar */
+    .progress-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-parchment-100 text-stout-900 font-sans antialiased selection:bg-rebel-600 selection:text-white min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+
+  <!-- Top Heritage Banner -->
+  <header class="bg-stout-950 text-parchment-50 border-b border-stout-800">
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rebel-700/30 border border-rebel-600/50 text-goldPint-400 text-xs font-semibold uppercase tracking-wider mb-2">
+          <span>🍺</span> Cork City &amp; Suburbs Edition
+        </div>
+        <h1 class="font-serif text-2xl sm:text-4xl font-extrabold tracking-tight text-parchment-50">
+          The Complete Cork City Pubs Challenge
+        </h1>
+        <p class="text-parchment-300 text-sm sm:text-base mt-1 max-w-2xl">
+          Tick <span class="text-emerald-400 font-semibold">Yes</span> or <span class="text-parchment-200 font-semibold">No</span> for every active pub across Leeside, track your local rank, and export your scorecard.
+        </p>
+      </div>
+
+      <!-- Quick Action Header Buttons -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="openShareModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rebel-600 hover:bg-rebel-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          Share &amp; Export
+        </button>
+        <button onclick="openStatsModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-stout-800 hover:bg-stout-700 text-parchment-100 font-medium text-sm border border-stout-700 transition cursor-pointer">
+          <svg class="w-4 h-4 text-goldPint-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          Area Stats
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Running Totals & Rank Dashboard -->
+  <div class="sticky top-0 z-30 bg-stout-900/95 backdrop-blur-md text-parchment-50 border-b border-stout-700 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Numbers & Percentage Total -->
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-parchment-300 font-semibold">Pubs Visited</div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="visited-count" class="font-serif text-2xl sm:text-3xl font-extrabold text-white">0</span>
+              <span class="text-sm sm:text-base text-parchment-300 font-medium">/ <span id="total-count">0</span></span>
+            </div>
+          </div>
+
+          <div class="h-9 w-px bg-stout-700"></div>
+
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-parchment-300 font-semibold">Completion</div>
+            <div class="flex items-baseline gap-1">
+              <span id="visited-percent" class="font-serif text-2xl sm:text-3xl font-extrabold text-goldPint-400">0.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Local Rank Badge -->
+        <div class="flex items-center gap-2.5 bg-stout-800/90 border border-stout-700 px-3.5 py-2 rounded-xl">
+          <span id="rank-emoji" class="text-xl sm:text-2xl">🧳</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-parchment-300 font-semibold">Cork Local Rank</div>
+            <div id="rank-title" class="text-sm sm:text-base font-bold text-parchment-50">Blow-In / Tourist</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Progress Bar -->
+      <div class="mt-2.5 w-full h-2.5 bg-stout-950 rounded-full overflow-hidden border border-stout-800">
+        <div id="progress-bar" class="progress-fill h-full bg-gradient-to-r from-rebel-600 via-goldPint-500 to-emerald-500 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- Search, Status Filter & Quick Actions Bar -->
+    <div class="bg-parchment-50 rounded-2xl border border-parchment-300 p-4 shadow-sm mb-5">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-stout-700 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search pub name or street (e.g. Mutton Lane, Barrack St, Douglas)..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-parchment-300 text-sm text-stout-900 placeholder:text-stout-700/60 focus:outline-none focus:ring-2 focus:ring-rebel-600 focus:border-rebel-600 transition"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stout-700 hover:text-stout-950 text-xs font-bold px-1.5 py-0.5 rounded bg-parchment-200 cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <!-- Status Filter Pills -->
+        <div class="flex items-center gap-1.5 bg-parchment-200/80 p-1 rounded-xl shrink-0">
+          <button data-status="all" onclick="setStatusFilter('all')" class="status-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-stout-900 text-white shadow-sm">
+            All (<span id="filter-count-all">0</span>)
+          </button>
+          <button data-status="yes" onclick="setStatusFilter('yes')" class="status-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-stout-800 hover:bg-parchment-300/60">
+            Yes (<span id="filter-count-yes">0</span>)
+          </button>
+          <button data-status="no" onclick="setStatusFilter('no')" class="status-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-stout-800 hover:bg-parchment-300/60">
+            No (<span id="filter-count-no">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Filter Tabs -->
+      <div class="mt-3.5 pt-3 border-t border-parchment-200 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="area-tabs">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+
+    <!-- Comparing Friend Banner (Shown when loaded via friend share code) -->
+    <div id="friend-compare-banner" class="hidden mb-5 bg-emeraldPub-900 text-parchment-50 rounded-2xl p-4 border border-emeraldPub-700 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <span class="text-2xl">🍻</span>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Friend Comparison Mode Active</div>
+          <p id="friend-compare-summary" class="text-sm text-parchment-100 mt-0.5"></p>
+        </div>
+      </div>
+      <button onclick="clearFriendComparison()" class="self-start sm:self-center px-3 py-1.5 rounded-lg bg-emeraldPub-800 hover:bg-emeraldPub-700 text-xs font-semibold text-white border border-emerald-600/40 shrink-0 cursor-pointer">
+        Exit Compare
+      </button>
+    </div>
+
+    <!-- Pubs List Container -->
+    <div id="pubs-container" class="space-y-6">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden bg-parchment-50 rounded-2xl border border-parchment-300 p-10 text-center my-6">
+      <div class="text-4xl mb-2">🔍</div>
+      <h3 class="font-serif text-xl font-bold text-stout-900">No pubs match your filter</h3>
+      <p class="text-sm text-stout-700 mt-1">Try clearing your search term or switching back to "All Areas".</p>
+      <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-stout-900 text-white text-sm font-semibold hover:bg-stout-800 transition cursor-pointer">
+        Reset Filters
+      </button>
+    </div>
+
+    <!-- Bottom Utility Footer -->
+    <footer class="mt-10 pt-6 border-t border-parchment-300 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stout-700 pb-10">
+      <div>
+        <span class="font-semibold text-stout-900">The Complete Cork City Pubs Challenge</span> • Progress saves automatically on this device.
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openShareModal()" class="font-semibold text-rebel-700 hover:underline cursor-pointer">Share / Export Results</button>
+        <span>•</span>
+        <button onclick="openResetModal()" class="font-semibold text-stout-700 hover:text-rebel-700 hover:underline cursor-pointer">Reset All Answers</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SHARE & EXPORT MODAL -->
+  <!-- ========================================================= -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-stout-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-parchment-50 border border-parchment-300 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-stout-900 text-parchment-50 px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📤</span>
+          <h2 class="font-serif text-lg sm:text-xl font-bold">Share &amp; Export Your Score</h2>
+        </div>
+        <button onclick="closeModal('share-modal')" class="w-8 h-8 rounded-lg bg-stout-800 hover:bg-stout-700 text-parchment-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Preview Text Box -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stout-700 mb-1.5">Your Shareable Summary</label>
+          <textarea id="share-summary-text" readonly rows="6" class="w-full p-3 rounded-xl bg-white border border-parchment-300 text-xs sm:text-sm font-mono text-stout-900 focus:outline-none"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5">
+            <button onclick="nativeShare()" class="w-full py-2.5 px-4 rounded-xl bg-emeraldPub-700 hover:bg-emeraldPub-800 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+              <span>💬</span> Send to Friends (WhatsApp / Share)
+            </button>
+            <button onclick="copySummaryText()" class="w-full py-2.5 px-4 rounded-xl bg-stout-900 hover:bg-stout-800 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+              <span>📋</span> Copy Score Text
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-parchment-300" />
+
+        <!-- Download Scorecard PNG & CSV -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stout-700 mb-2">Download Files</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="downloadScorecardPNG()" class="py-2.5 px-4 rounded-xl bg-rebel-600 hover:bg-rebel-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+              <span>🖼️</span> Download Scorecard (PNG)
+            </button>
+            <button onclick="downloadCSV()" class="py-2.5 px-4 rounded-xl bg-white hover:bg-parchment-200 text-stout-900 border border-parchment-300 font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>📊</span> Export Full List (CSV)
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-parchment-300" />
+
+        <!-- Friend Challenge Link / Sync Code -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stout-700 mb-1">Challenge a Friend / Compare Code</label>
+          <p class="text-xs text-stout-700 mb-2">Copy your unique progress code so a friend can paste it below to compare which pubs you've both visited!</p>
+          <div class="flex gap-2">
+            <input id="export-code-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-white border border-parchment-300 text-xs font-mono text-stout-800" />
+            <button onclick="copyShareCode()" class="px-3.5 py-2 rounded-xl bg-stout-800 hover:bg-stout-700 text-white text-xs font-semibold shrink-0 cursor-pointer">
+              Copy Code
+            </button>
+          </div>
+
+          <div class="mt-3">
+            <label class="block text-xs font-semibold text-stout-800 mb-1">Paste a Friend's Code to Compare:</label>
+            <div class="flex gap-2">
+              <input id="import-code-input" type="text" placeholder="Paste friend's code here..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-parchment-300 text-xs font-mono text-stout-900 focus:outline-none focus:ring-2 focus:ring-emeraldPub-700" />
+              <button onclick="applyFriendCode()" class="px-3.5 py-2 rounded-xl bg-emeraldPub-700 hover:bg-emeraldPub-800 text-white text-xs font-semibold shrink-0 cursor-pointer">
+                Compare
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- NEIGHBORHOOD STATS MODAL -->
+  <!-- ========================================================= -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-stout-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-parchment-50 border border-parchment-300 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-stout-900 text-parchment-50 px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🗺️</span>
+          <h2 class="font-serif text-lg sm:text-xl font-bold">Cork Neighborhood Breakdown</h2>
+        </div>
+        <button onclick="closeModal('stats-modal')" class="w-8 h-8 rounded-lg bg-stout-800 hover:bg-stout-700 text-parchment-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="stats-modal-body" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- RESET CONFIRMATION MODAL -->
+  <!-- ========================================================= -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-stout-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-parchment-50 border border-parchment-300 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 class="font-serif text-xl font-bold text-stout-900">Reset All Pub Answers?</h3>
+      <p class="text-sm text-stout-700 mt-1.5">This will set every pub back to <strong>No (0%)</strong>. Make sure you've exported or saved your code first if you want to keep your score.</p>
+      <div class="flex items-center justify-end gap-2.5 mt-5">
+        <button onclick="closeModal('reset-modal')" class="px-4 py-2 rounded-xl bg-parchment-200 hover:bg-parchment-300 text-stout-900 text-sm font-semibold cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl bg-rebel-600 hover:bg-rebel-700 text-white text-sm font-semibold cursor-pointer">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Canvas for Generating High-Res Shareable PNG Card -->
+  <canvas id="scorecard-canvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <script>
+    // =========================================================================
+    // 1. COMPREHENSIVE CORK CITY & SUBURBS PUB DIRECTORY (127 Active Venues)
+    // =========================================================================
+    const PUBS_DATA = [
+      // --- CITY CENTRE & LANES (51) ---
+      { id: 1, name: "Mutton Lane Inn", street: "Mutton Lane", area: "City Centre & Lanes" },
+      { id: 2, name: "The Hi-B Bar", street: "Oliver Plunkett Street", area: "City Centre & Lanes" },
+      { id: 3, name: "Sin é", street: "Coburg Street", area: "City Centre & Lanes" },
+      { id: 4, name: "Costigan's Pub", street: "Washington Street", area: "City Centre & Lanes" },
+      { id: 5, name: "The Oyster Tavern", street: "Market Lane", area: "City Centre & Lanes" },
+      { id: 6, name: "The Long Valley", street: "Winthrop Street", area: "City Centre & Lanes" },
+      { id: 7, name: "The Castle Inn", street: "South Main Street", area: "City Centre & Lanes" },
+      { id: 8, name: "The Oval", street: "South Main Street", area: "City Centre & Lanes" },
+      { id: 9, name: "The Bodega / Old Town Whiskey Bar", street: "Cornmarket Street", area: "City Centre & Lanes" },
+      { id: 10, name: "Rising Sons Brewery", street: "Cornmarket Street", area: "City Centre & Lanes" },
+      { id: 11, name: "An Spailpín Fánach", street: "South Main Street", area: "City Centre & Lanes" },
+      { id: 12, name: "The Oliver Plunkett", street: "Oliver Plunkett Street", area: "City Centre & Lanes" },
+      { id: 13, name: "Canty's Bar", street: "Pembroke Street", area: "City Centre & Lanes" },
+      { id: 14, name: "The Old Oak", street: "Oliver Plunkett Street", area: "City Centre & Lanes" },
+      { id: 15, name: "Clancy's", street: "Princes Street", area: "City Centre & Lanes" },
+      { id: 16, name: "Franciscan Well Brewery", street: "North Mall", area: "City Centre & Lanes" },
+      { id: 17, name: "The Poor Relation", street: "Parnell Place", area: "City Centre & Lanes" },
+      { id: 18, name: "Bierhaus", street: "Popes Quay", area: "City Centre & Lanes" },
+      { id: 19, name: "The Liberty Bar", street: "South Main Street", area: "City Centre & Lanes" },
+      { id: 20, name: "Old Brennan's", street: "Oliver Plunkett Street", area: "City Centre & Lanes" },
+      { id: 21, name: "Arthur Mayne's Pharmacy", street: "Pembroke Street", area: "City Centre & Lanes" },
+      { id: 22, name: "The Woodford", street: "Paul Street", area: "City Centre & Lanes" },
+      { id: 23, name: "The Raven Bar", street: "South Main Street", area: "City Centre & Lanes" },
+      { id: 24, name: "Counihan's Bar", street: "Pembroke Street", area: "City Centre & Lanes" },
+      { id: 25, name: "Jim Cashman's", street: "Academy Street", area: "City Centre & Lanes" },
+      { id: 26, name: "Crane Lane Theatre", street: "Phoenix Street", area: "City Centre & Lanes" },
+      { id: 27, name: "Deep South", street: "Grand Parade", area: "City Centre & Lanes" },
+      { id: 28, name: "Suas", street: "South Main Street", area: "City Centre & Lanes" },
+      { id: 29, name: "Rearden's", street: "Washington Street", area: "City Centre & Lanes" },
+      { id: 30, name: "The Washington Inn", street: "Washington Street", area: "City Centre & Lanes" },
+      { id: 31, name: "Dwyers of Cork", street: "Washington Street", area: "City Centre & Lanes" },
+      { id: 32, name: "Soho", street: "Grand Parade", area: "City Centre & Lanes" },
+      { id: 33, name: "Conways Yard", street: "Oliver Plunkett Street", area: "City Centre & Lanes" },
+      { id: 34, name: "The Courtyard on Sober Lane", street: "Sober Lane", area: "City Centre & Lanes" },
+      { id: 35, name: "An Sibín", street: "Princes Street", area: "City Centre & Lanes" },
+      { id: 36, name: "Preachers", street: "Washington Street", area: "City Centre & Lanes" },
+      { id: 37, name: "The Woolshed Baa & Grill", street: "Sheares Street", area: "City Centre & Lanes" },
+      { id: 38, name: "Le Chateau", street: "St. Patrick's Street", area: "City Centre & Lanes" },
+      { id: 39, name: "The Bróg", street: "Oliver Plunkett Street", area: "City Centre & Lanes" },
+      { id: 40, name: "Alibi", street: "Washington Street", area: "City Centre & Lanes" },
+      { id: 41, name: "Quinlan's Bar", street: "Lavitt's Quay", area: "City Centre & Lanes" },
+      { id: 42, name: "The Thomond Bar", street: "Marlboro Street", area: "City Centre & Lanes" },
+      { id: 43, name: "The Welcome Inn", street: "Parnell Place", area: "City Centre & Lanes" },
+      { id: 44, name: "Bar Pigalle", street: "Barrack Street Bridge", area: "City Centre & Lanes" },
+      { id: 45, name: "The Fountain Pub", street: "Grand Parade", area: "City Centre & Lanes" },
+      { id: 46, name: "Brick Lane", street: "South Main Street", area: "City Centre & Lanes" },
+      { id: 47, name: "Crawford & Co", street: "Anglesea Street", area: "City Centre & Lanes" },
+      { id: 48, name: "Cask", street: "MacCurtain Street", area: "City Centre & Lanes" },
+      { id: 49, name: "Impala", street: "Liberty Street", area: "City Centre & Lanes" },
+      { id: 50, name: "The Parlour", street: "Washington Street", area: "City Centre & Lanes" },
+      { id: 51, name: "The Imperial / Sketch", street: "South Mall", area: "City Centre & Lanes" },
+
+      // --- VICTORIAN QUARTER, ST LUKE'S & MONTENOTTE (9) ---
+      { id: 52, name: "The Shelbourne Bar", street: "MacCurtain Street", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 53, name: "The Abbot's Ale House", street: "Devonshire Street", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 54, name: "The Corner House", street: "Coburg Street", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 55, name: "Dan Lowrey's Tavern", street: "MacCurtain Street", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 56, name: "Gallagher's Gastro Pub", street: "MacCurtain Street", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 57, name: "Henchy's Bar", street: "St. Luke's Cross", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 58, name: "The Belle Vue Bar", street: "St. Luke's Cross", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 59, name: "St. Luke's Wine Tavern", street: "Summerhill North", area: "Victorian Quarter, St Luke's & Montenotte" },
+      { id: 60, name: "The Montenotte", street: "Middle Glanmire Road", area: "Victorian Quarter, St Luke's & Montenotte" },
+
+      // --- SOUTHSIDE, BARRACK ST, DOUGLAS ST & THE LOUGH (24) ---
+      { id: 61, name: "Forde's Bar", street: "Barrack Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 62, name: "Tom Barry's", street: "Barrack Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 63, name: "Mr Bradley's", street: "Barrack Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 64, name: "Coughlan's Bar", street: "Douglas Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 65, name: "Fionnbarra", street: "Douglas Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 66, name: "The Gables", street: "Douglas Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 67, name: "Callanan's Bar", street: "George's Quay", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 68, name: "Charlie's Bar", street: "Union Quay", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 69, name: "El Fenix Bar", street: "Union Quay", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 70, name: "The Laurel Bar", street: "Mary Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 71, name: "The Idle Hour", street: "Albert Quay", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 72, name: "The Port Bar", street: "Marina / Centre Park Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 73, name: "Cissie Young's", street: "Bandon Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 74, name: "The Gallows", street: "Bandon Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 75, name: "The Abbey Tavern", street: "Gillabbey Street", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 76, name: "The Hawthorn Bar", street: "Lough Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 77, name: "The Lough Tavern", street: "Lough Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 78, name: "The Sportsman's Arms", street: "Glasheen Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 79, name: "The Beer Garden", street: "Turners Cross", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 80, name: "Turners Cross Tavern", street: "Curragh Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 81, name: "The Manhattan Bar", street: "Friars Walk", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 82, name: "The Deanrock Bar", street: "Togher", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 83, name: "The Evergreen Bar", street: "Evergreen Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+      { id: 84, name: "Southern Star", street: "Bandon Road", area: "Southside, Barrack St, Douglas St & The Lough" },
+
+      // --- NORTHSIDE, SHANDON & BLACKPOOL (15) ---
+      { id: 85, name: "Maureen's", street: "Mulgrave Road / Shandon", area: "Northside, Shandon & Blackpool" },
+      { id: 86, name: "The Residence Bar", street: "Blarney Street", area: "Northside, Shandon & Blackpool" },
+      { id: 87, name: "Eugene's Lounge Bar", street: "Shandon Street", area: "Northside, Shandon & Blackpool" },
+      { id: 88, name: "The Old Reliable", street: "Shandon Street", area: "Northside, Shandon & Blackpool" },
+      { id: 89, name: "The Joshua Tree", street: "Blarney Street", area: "Northside, Shandon & Blackpool" },
+      { id: 90, name: "The Commons Inn", street: "New Mallow Road, Blackpool", area: "Northside, Shandon & Blackpool" },
+      { id: 91, name: "Groves Bar", street: "Dublin Street, Blackpool", area: "Northside, Shandon & Blackpool" },
+      { id: 92, name: "The Glenanaar", street: "Blarney Street", area: "Northside, Shandon & Blackpool" },
+      { id: 93, name: "Geaney's Bar", street: "Thomas Davis Street, Blackpool", area: "Northside, Shandon & Blackpool" },
+      { id: 94, name: "Homer Bar", street: "Blarney Street", area: "Northside, Shandon & Blackpool" },
+      { id: 95, name: "Patrick Horgan's Bar", street: "Blackpool", area: "Northside, Shandon & Blackpool" },
+      { id: 96, name: "The Friary", street: "North Mall / Shandon St Bridge", area: "Northside, Shandon & Blackpool" },
+      { id: 97, name: "The Bridge Bar", street: "Shandon Street", area: "Northside, Shandon & Blackpool" },
+      { id: 98, name: "Blackpool Tavern", street: "Great William O'Brien St", area: "Northside, Shandon & Blackpool" },
+      { id: 99, name: "The Fox & Hounds", street: "Ballyvolane", area: "Northside, Shandon & Blackpool" },
+
+      // --- WESTERN SUBURBS: UCC, SUNDAY'S WELL, WILTON, BISHOPSTOWN & BALLINCOLLIG (13) ---
+      { id: 100, name: "The New Bar (UCC)", street: "College Road", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 101, name: "Annie Mac's (The Western Star)", street: "Western Road", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 102, name: "The Mardyke", street: "Sheares Street / Mardyke", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 103, name: "The Wilton Bar", street: "Sarsfield Road, Wilton", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 104, name: "The Bishopstown Bar", street: "Curraheen Road", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 105, name: "The Outpost", street: "Bishopstown", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 106, name: "The Viscount Bar", street: "Victoria Cross", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 107, name: "The Rendezvous", street: "Model Farm Road", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 108, name: "The White Horse", street: "West Village, Ballincollig", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 109, name: "Sammy's (The Darby)", street: "Main Street, Ballincollig", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 110, name: "Mary O'Connell's", street: "Sunday's Well Road", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 111, name: "The Bar at Oriel House", street: "Ballincollig", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+      { id: 112, name: "The Village Inn", street: "Main Street, Ballincollig", area: "Western Suburbs: UCC, Wilton & Ballincollig" },
+
+      // --- EASTERN & SOUTHERN SUBURBS: DOUGLAS, BLACKROCK, BALLINTEMPLE & GLANMIRE (15) ---
+      { id: 113, name: "Barry's of Douglas", street: "Douglas East Village", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 114, name: "O'Driscoll's Pub", street: "Douglas East Village", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 115, name: "The South County", street: "Douglas West Village", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 116, name: "John O'Sullivan's", street: "Douglas West Village", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 117, name: "The Grange Bar", street: "Grange, Douglas", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 118, name: "The Silver Key", street: "Ballinlough Road", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 119, name: "Mount Oval Bar", street: "Rochestown", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 120, name: "The Pier Head Inn", street: "Blackrock Village", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 121, name: "The Blackrock Inn", street: "Blackrock Village", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 122, name: "Longboats", street: "Church Road, Blackrock", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 123, name: "The Venue Bar & Lounge", street: "Ballintemple", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 124, name: "The Silversprings / Tivoli", street: "Tivoli", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 125, name: "O'Connell's Bar", street: "Glanmire", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 126, name: "The Brook Inn", street: "Sallybrook, Glanmire", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" },
+      { id: 127, name: "The Maple Leaf", street: "Blackrock", area: "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire" }
+    ];
+
+    const AREAS = [
+      "All Areas",
+      "City Centre & Lanes",
+      "Victorian Quarter, St Luke's & Montenotte",
+      "Southside, Barrack St, Douglas St & The Lough",
+      "Northside, Shandon & Blackpool",
+      "Western Suburbs: UCC, Wilton & Ballincollig",
+      "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire"
+    ];
+
+    const AREA_SHORT_LABELS = {
+      "All Areas": "All Areas",
+      "City Centre & Lanes": "City Centre & Lanes",
+      "Victorian Quarter, St Luke's & Montenotte": "Victorian Quarter & St Luke's",
+      "Southside, Barrack St, Douglas St & The Lough": "Southside & Barrack St",
+      "Northside, Shandon & Blackpool": "Northside & Shandon",
+      "Western Suburbs: UCC, Wilton & Ballincollig": "Western Suburbs (UCC/Ballincollig)",
+      "Eastern & Southern Suburbs: Douglas, Blackrock & Glanmire": "Eastern & Southern (Douglas/Blackrock)"
+    };
+
+    const STORAGE_KEY = "cork_pubs_challenge_v2";
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let visitedSet = new Set();
+    let friendVisitedSet = null; // Optional Set when comparing a friend's code
+    let selectedArea = "All Areas";
+    let statusFilter = "all"; // 'all' | 'yes' | 'no'
+    let searchQuery = "";
+
+    // =========================================================================
+    // 3. PERSISTENCE & ENCODING HELPERS
+    // =========================================================================
+    function loadSavedProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            visitedSet = new Set(parsed.filter(id => PUBS_DATA.some(p => p.id === id)));
+          }
+        }
+      } catch (err) {
+        console.error("Could not load saved progress:", err);
+      }
+
+      // Check URL hash for shared code (?code=...)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const sharedParam = params.get("compare");
+        if (sharedParam) {
+          const decoded = decodeProgressCode(sharedParam);
+          if (decoded) {
+            friendVisitedSet = decoded;
+          }
+        }
+      } catch (e) {
+        // Ignore invalid URL param
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(visitedSet)));
+      } catch (err) {
+        console.error("Could not save progress:", err);
+      }
+    }
+
+    // Compact bitfield Base64 encoder for sharing exact pub IDs
+    function encodeProgressCode(setObj) {
+      const maxId = PUBS_DATA.reduce((max, p) => Math.max(max, p.id), 0);
+      const byteLen = Math.ceil((maxId + 1) / 8);
+      const bytes = new Uint8Array(byteLen);
+      setObj.forEach(id => {
+        if (id >= 0 && id <= maxId) {
+          bytes[Math.floor(id / 8)] |= (1 << (id % 8));
+        }
+      });
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return "CORK-" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeProgressCode(codeStr) {
+      try {
+        const clean = codeStr.trim().replace(/^CORK-/i, "").replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(clean);
+        const result = new Set();
+        const validIds = new Set(PUBS_DATA.map(p => p.id));
+        for (let byteIdx = 0; byteIdx < binary.length; byteIdx++) {
+          const byteVal = binary.charCodeAt(byteIdx);
+          for (let bit = 0; bit < 8; bit++) {
+            if (byteVal & (1 << bit)) {
+              const id = byteIdx * 8 + bit;
+              if (validIds.has(id)) {
+                result.add(id);
+              }
+            }
+          }
+        }
+        return result;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 4. SCORING & LOCAL RANK LOGIC
+    // =========================================================================
+    function getScoreStats() {
+      const total = PUBS_DATA.length;
+      const visited = visitedSet.size;
+      const percentage = total > 0 ? (visited / total) * 100 : 0;
+      return {
+        visited,
+        total,
+        percentage,
+        percentageFormatted: percentage.toFixed(1) + "%"
+      };
+    }
+
+    function getLocalRank(percentage) {
+      if (percentage <= 10) {
+        return { title: "Blow-In / Tourist", emoji: "🧳", desc: "Just off the bus at Parnell Place—plenty of pints ahead!" };
+      } else if (percentage <= 25) {
+        return { title: "Casual Pint Drinker", emoji: "🍺", desc: "You know your way down Oliver Plunkett Street." };
+      } else if (percentage <= 45) {
+        return { title: "Rebel Regular", emoji: "🚩", desc: "Solid Leeside local—comfortable on both sides of the river." };
+      } else if (percentage <= 65) {
+        return { title: "City Centre Veteran", emoji: "🏛️", desc: "From Mutton Lane to Barrack Street, you've earned your stripes." };
+      } else if (percentage <= 85) {
+        return { title: "True Corkonian", emoji: "👑", desc: "Pure Cork! You know hidden locals from Shandon to Blackrock." };
+      } else {
+        return { title: "Hall of Fame Legend", emoji: "🏆", desc: "Statue on Pana incoming—practically an honorary publican!" };
+      }
+    }
+
+    function getAreaStats() {
+      return AREAS.filter(a => a !== "All Areas").map(area => {
+        const pubsInArea = PUBS_DATA.filter(p => p.area === area);
+        const visitedInArea = pubsInArea.filter(p => visitedSet.has(p.id)).length;
+        const pct = pubsInArea.length > 0 ? (visitedInArea / pubsInArea.length) * 100 : 0;
+        return {
+          area,
+          shortName: AREA_SHORT_LABELS[area] || area,
+          visited: visitedInArea,
+          total: pubsInArea.length,
+          percentage: pct
+        };
+      });
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING
+    // =========================================================================
+    function updateDashboard() {
+      const { visited, total, percentage, percentageFormatted } = getScoreStats();
+      const rank = getLocalRank(percentage);
+
+      document.getElementById("visited-count").textContent = visited;
+      document.getElementById("total-count").textContent = total;
+      document.getElementById("visited-percent").textContent = percentageFormatted;
+      document.getElementById("rank-emoji").textContent = rank.emoji;
+      document.getElementById("rank-title").textContent = rank.title;
+      document.getElementById("progress-bar").style.width = `${Math.min(100, percentage)}%`;
+
+      // Update status filter counts (based on current area + search)
+      const baseFiltered = PUBS_DATA.filter(pub => {
+        const matchesArea = selectedArea === "All Areas" || pub.area === selectedArea;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch = !q || pub.name.toLowerCase().includes(q) || pub.street.toLowerCase().includes(q) || pub.area.toLowerCase().includes(q);
+        return matchesArea && matchesSearch;
+      });
+
+      const yesCount = baseFiltered.filter(p => visitedSet.has(p.id)).length;
+      const noCount = baseFiltered.length - yesCount;
+
+      document.getElementById("filter-count-all").textContent = baseFiltered.length;
+      document.getElementById("filter-count-yes").textContent = yesCount;
+      document.getElementById("filter-count-no").textContent = noCount;
+
+      // Update Friend Comparison Banner if active
+      const compareBanner = document.getElementById("friend-compare-banner");
+      if (friendVisitedSet) {
+        compareBanner.classList.remove("hidden");
+        const friendCount = friendVisitedSet.size;
+        const friendPct = ((friendCount / total) * 100).toFixed(1);
+        let sharedCount = 0;
+        visitedSet.forEach(id => {
+          if (friendVisitedSet.has(id)) sharedCount++;
+        });
+        document.getElementById("friend-compare-summary").innerHTML =
+          `You: <strong>${visited}/${total} (${percentageFormatted})</strong> vs Friend: <strong>${friendCount}/${total} (${friendPct}%)</strong> • <strong>${sharedCount}</strong> pubs in common!`;
+      } else {
+        compareBanner.classList.add("hidden");
+      }
+    }
+
+    function renderAreaTabs() {
+      const container = document.getElementById("area-tabs");
+      container.innerHTML = AREAS.map(area => {
+        const isActive = selectedArea === area;
+        const pubsInArea = area === "All Areas" ? PUBS_DATA : PUBS_DATA.filter(p => p.area === area);
+        const visitedInArea = pubsInArea.filter(p => visitedSet.has(p.id)).length;
+        const label = AREA_SHORT_LABELS[area] || area;
+
+        return `
+          <button
+            onclick="setAreaFilter('${area.replace(/'/g, "\\'")}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer border ${
+              isActive
+                ? "bg-rebel-600 text-white border-rebel-600 shadow-sm"
+                : "bg-white text-stout-800 border-parchment-300 hover:bg-parchment-200"
+            }"
+          >
+            <span>${label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
+              isActive ? "bg-rebel-800 text-parchment-50" : "bg-parchment-200 text-stout-700"
+            }">${visitedInArea}/${pubsInArea.length}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderPubsList() {
+      const container = document.getElementById("pubs-container");
+      const emptyState = document.getElementById("empty-state");
+      const q = searchQuery.trim().toLowerCase();
+
+      const filteredPubs = PUBS_DATA.filter(pub => {
+        const matchesArea = selectedArea === "All Areas" || pub.area === selectedArea;
+        const matchesSearch = !q || pub.name.toLowerCase().includes(q) || pub.street.toLowerCase().includes(q) || pub.area.toLowerCase().includes(q);
+        const isVisited = visitedSet.has(pub.id);
+        const matchesStatus =
+          statusFilter === "all" ||
+          (statusFilter === "yes" && isVisited) ||
+          (statusFilter === "no" && !isVisited);
+
+        return matchesArea && matchesSearch && matchesStatus;
+      });
+
+      if (filteredPubs.length === 0) {
+        container.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      // Group filtered pubs by area so section headers remain clear
+      const areasToRender = selectedArea === "All Areas"
+        ? AREAS.filter(a => a !== "All Areas")
+        : [selectedArea];
+
+      let html = "";
+
+      areasToRender.forEach(area => {
+        const pubsInGroup = filteredPubs.filter(p => p.area === area);
+        if (pubsInGroup.length === 0) return;
+
+        const allAreaPubs = PUBS_DATA.filter(p => p.area === area);
+        const areaVisitedCount = allAreaPubs.filter(p => visitedSet.has(p.id)).length;
+        const areaPct = Math.round((areaVisitedCount / allAreaPubs.length) * 100);
+
+        html += `
+          <section class="bg-parchment-50 rounded-2xl border border-parchment-300 shadow-sm overflow-hidden">
+            <!-- Section Header -->
+            <div class="bg-parchment-200/80 px-4 py-3 border-b border-parchment-300 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-serif text-base sm:text-lg font-bold text-stout-900">${area}</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-parchment-300 text-stout-800">
+                  ${areaVisitedCount} / ${allAreaPubs.length} (${areaPct}%)
+                </span>
+              </div>
+            </div>
+
+            <!-- Pubs Grid -->
+            <div class="divide-y divide-parchment-200">
+              ${pubsInGroup.map(pub => renderPubRow(pub)).join("")}
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderPubRow(pub) {
+      const isVisited = visitedSet.has(pub.id);
+      const friendVisited = friendVisitedSet ? friendVisitedSet.has(pub.id) : false;
+
+      return `
+        <div
+          id="pub-row-${pub.id}"
+          onclick="togglePub(${pub.id})"
+          class="group px-4 py-3.5 flex items-center justify-between gap-3 transition cursor-pointer select-none ${
+            isVisited
+              ? "bg-emerald-50/70 hover:bg-emerald-50"
+              : "bg-parchment-50 hover:bg-white"
+          }"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-sm sm:text-base ${
+                isVisited ? "text-emeraldPub-900" : "text-stout-900"
+              }">
+                ${pub.name}
+              </span>
+              ${
+                friendVisitedSet
+                  ? friendVisited
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emeraldPub-800 border border-emerald-300">Friend: Yes</span>`
+                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-parchment-200 text-stout-700">Friend: No</span>`
+                  : ""
+              }
+            </div>
+            <div class="text-xs text-stout-700 mt-0.5 flex items-center gap-1.5 truncate">
+              <span class="text-rebel-600/80">📍</span>
+              <span class="truncate">${pub.street}</span>
+            </div>
+          </div>
+
+          <!-- Tactile Yes / No Pill Switch -->
+          <div
+            onclick="event.stopPropagation()"
+            class="inline-flex rounded-xl p-1 bg-parchment-200 border border-parchment-300 shrink-0 shadow-inner"
+            role="group"
+            aria-label="Visited ${pub.name}"
+          >
+            <button
+              type="button"
+              onclick="setPubVisited(${pub.id}, true)"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${
+                isVisited
+                  ? "bg-emeraldPub-700 text-white shadow-sm"
+                  : "text-stout-700 hover:text-stout-950"
+              }"
+            >
+              Yes
+            </button>
+            <button
+              type="button"
+              onclick="setPubVisited(${pub.id}, false)"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${
+                !isVisited
+                  ? "bg-stout-800 text-white shadow-sm"
+                  : "text-stout-700 hover:text-stout-950"
+              }"
+            >
+              No
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshAll() {
+      updateDashboard();
+      renderAreaTabs();
+      renderPubsList();
+    }
+
+    // =========================================================================
+    // 6. USER INTERACTIONS & FILTERS
+    // =========================================================================
+    function togglePub(id) {
+      if (visitedSet.has(id)) {
+        visitedSet.delete(id);
+      } else {
+        visitedSet.add(id);
+      }
+      saveProgress();
+      refreshAll();
+    }
+
+    function setPubVisited(id, value) {
+      if (value) {
+        visitedSet.add(id);
+      } else {
+        visitedSet.delete(id);
+      }
+      saveProgress();
+      refreshAll();
+    }
+
+    function setAreaFilter(area) {
+      selectedArea = area;
+      refreshAll();
+    }
+
+    function setStatusFilter(status) {
+      statusFilter = status;
+      document.querySelectorAll(".status-btn").forEach(btn => {
+        const active = btn.getAttribute("data-status") === status;
+        if (active) {
+          btn.className = "status-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-stout-900 text-white shadow-sm";
+        } else {
+          btn.className = "status-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-stout-800 hover:bg-parchment-300/60";
+        }
+      });
+      renderPubsList();
+    }
+
+    function clearSearch() {
+      searchQuery = "";
+      const input = document.getElementById("search-input");
+      input.value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      refreshAll();
+    }
+
+    function resetFilters() {
+      selectedArea = "All Areas";
+      statusFilter = "all";
+      clearSearch();
+      setStatusFilter("all");
+      refreshAll();
+    }
+
+    // =========================================================================
+    // 7. MODALS, EXPORT & SHARING FEATURES
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function buildShareSummaryText() {
+      const { visited, total, percentage, percentageFormatted } = getScoreStats();
+      const rank = getLocalRank(percentage);
+      const areaBreakdown = getAreaStats()
+        .map(a => `• ${a.shortName}: ${a.visited}/${a.total} (${Math.round(a.percentage)}%)`)
+        .join("\n");
+
+      return (
+        `🍺 The Complete Cork City Pubs Challenge\n` +
+        `Score: ${visited} / ${total} pubs visited (${percentageFormatted})\n` +
+        `Rank: ${rank.emoji} ${rank.title}\n\n` +
+        `Neighborhood Breakdown:\n${areaBreakdown}\n\n` +
+        `How many Cork pubs have you been to?`
+      );
+    }
+
+    function openShareModal() {
+      document.getElementById("share-summary-text").value = buildShareSummaryText();
+      document.getElementById("export-code-input").value = encodeProgressCode(visitedSet);
+      openModal("share-modal");
+    }
+
+    function openStatsModal() {
+      const stats = getAreaStats();
+      const { visited, total, percentage, percentageFormatted } = getScoreStats();
+      const rank = getLocalRank(percentage);
+
+      const html = `
+        <div class="bg-stout-900 text-parchment-50 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-parchment-300">Overall Cork Standing</div>
+            <div class="font-serif text-2xl font-extrabold text-goldPint-400 mt-0.5">${visited} / ${total} (${percentageFormatted})</div>
+            <div class="text-xs text-parchment-200 mt-1">${rank.emoji} <strong>${rank.title}</strong> — ${rank.desc}</div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${stats.map(s => `
+            <div class="bg-white rounded-xl p-3.5 border border-parchment-300">
+              <div class="flex items-center justify-between text-sm font-bold text-stout-900 mb-1.5">
+                <span>${s.shortName}</span>
+                <span class="text-rebel-700">${s.visited}/${s.total} (${s.percentage.toFixed(0)}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-parchment-200 rounded-full overflow-hidden">
+                <div class="h-full bg-emeraldPub-700 rounded-full" style="width: ${s.percentage}%"></div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("stats-modal-body").innerHTML = html;
+      openModal("stats-modal");
+    }
+
+    function openResetModal() {
+      openModal("reset-modal");
+    }
+
+    function confirmResetAll() {
+      visitedSet.clear();
+      saveProgress();
+      closeModal("reset-modal");
+      refreshAll();
+      showToast("All answers reset to No (0%).");
+    }
+
+    // Copy helper with iframe-safe fallback
+    function copyTextSafe(text, successMsg) {
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.focus();
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (err) {
+        showToast("Unable to copy automatically—please select and copy the text.");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function copySummaryText() {
+      const text = buildShareSummaryText();
+      copyTextSafe(text, "Score summary copied! Paste into WhatsApp or Messages.");
+    }
+
+    function copyShareCode() {
+      const code = encodeProgressCode(visitedSet);
+      copyTextSafe(code, "Challenge code copied! Send it to a friend to compare.");
+    }
+
+    async function nativeShare() {
+      const text = buildShareSummaryText();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "The Complete Cork City Pubs Challenge",
+            text: text
+          });
+        } catch (err) {
+          // User cancelled or share unsupported in frame -> fallback to copy
+          copySummaryText();
+        }
+      } else {
+        copySummaryText();
+      }
+    }
+
+    function applyFriendCode() {
+      const raw = document.getElementById("import-code-input").value;
+      if (!raw.trim()) {
+        showToast("Please paste a friend's CORK-... code first.");
+        return;
+      }
+      const decoded = decodeProgressCode(raw);
+      if (!decoded) {
+        showToast("Invalid code format. Make sure you copied the full CORK-... code.");
+        return;
+      }
+      friendVisitedSet = decoded;
+      closeModal("share-modal");
+      refreshAll();
+      showToast(`Loaded friend's score (${decoded.size} pubs)! Comparing side-by-side.`);
+    }
+
+    function clearFriendComparison() {
+      friendVisitedSet = null;
+      refreshAll();
+      showToast("Exited friend comparison mode.");
+    }
+
+    // Export full checklist to CSV
+    function downloadCSV() {
+      const headers = ["Pub Name", "Neighborhood / Area", "Street / Location", "Visited"];
+      const rows = PUBS_DATA.map(pub => {
+        const visited = visitedSet.has(pub.id) ? "Yes" : "No";
+        return [
+          `"${pub.name.replace(/"/g, '""')}"`,
+          `"${pub.area.replace(/"/g, '""')}"`,
+          `"${pub.street.replace(/"/g, '""')}"`,
+          `"${visited}"`
+        ].join(",");
+      });
+
+      const { visited, total, percentageFormatted } = getScoreStats();
+      rows.push("");
+      rows.push(`"TOTAL VISITED","${visited} / ${total}","PERCENTAGE","${percentageFormatted}"`);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `cork-city-pubs-challenge-${visited}-of-${total}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Full CSV checklist downloaded!");
+    }
+
+    // Generate & Download High-Res PNG Scorecard via HTML5 Canvas
+    function downloadScorecardPNG() {
+      const canvas = document.getElementById("scorecard-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const { visited, total, percentage, percentageFormatted } = getScoreStats();
+      const rank = getLocalRank(percentage);
+      const areas = getAreaStats();
+
+      // Background Stout Gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#12100E");
+      bgGrad.addColorStop(1, "#1C1917");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative Double Gold & Rebel Crimson Border
+      ctx.strokeStyle = "#B91C1C";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+
+      ctx.strokeStyle = "#F59E0B";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      // Top Badge
+      ctx.fillStyle = "#B91C1C";
+      roundRect(ctx, W / 2 - 220, 95, 440, 48, 24, true, false);
+      ctx.fillStyle = "#FBBF24";
+      ctx.font = "bold 22px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("CORK CITY & SUBURBS EDITION", W / 2, 127);
+
+      // Title
+      ctx.fillStyle = "#FDFBF7";
+      ctx.font = "bold 54px Georgia, serif";
+      ctx.fillText("The Complete Cork City", W / 2, 215);
+      ctx.fillText("Pubs Challenge", W / 2, 280);
+
+      // Score Box Card
+      ctx.fillStyle = "#292524";
+      roundRect(ctx, 100, 330, W - 200, 290, 28, true, false);
+      ctx.strokeStyle = "#44403C";
+      ctx.lineWidth = 2;
+      roundRect(ctx, 100, 330, W - 200, 290, 28, false, true);
+
+      // Visited Count & Percentage
+      ctx.fillStyle = "#E2D7C3";
+      ctx.font = "bold 24px Inter, sans-serif";
+      ctx.fillText("OFFICIAL SCORECARD", W / 2, 382);
+
+      ctx.fillStyle = "#FBBF24";
+      ctx.font = "bold 96px Georgia, serif";
+      ctx.fillText(`${visited} / ${total}`, W / 2, 485);
+
+      ctx.fillStyle = "#34D399";
+      ctx.font = "bold 42px Inter, sans-serif";
+      ctx.fillText(`${percentageFormatted} Completed`, W / 2, 548);
+
+      // Progress Bar inside Card
+      const barX = 160;
+      const barY = 575;
+      const barW = W - 320;
+      const barH = 22;
+      ctx.fillStyle = "#12100E";
+      roundRect(ctx, barX, barY, barW, barH, 11, true, false);
+      const fillW = Math.max(22, (barW * Math.min(100, percentage)) / 100);
+      if (visited > 0) {
+        ctx.fillStyle = "#10B981";
+        roundRect(ctx, barX, barY, fillW, barH, 11, true, false);
+      }
+
+      // Rank Banner
+      ctx.fillStyle = "#7F1D1D";
+      roundRect(ctx, 100, 650, W - 200, 115, 22, true, false);
+      ctx.fillStyle = "#FBBF24";
+      ctx.font = "bold 20px Inter, sans-serif";
+      ctx.fillText("CORK LOCAL RANK", W / 2, 690);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 38px Georgia, serif";
+      ctx.fillText(`${rank.emoji}  ${rank.title}`, W / 2, 740);
+
+      // Neighborhood Breakdown Bars
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#E2D7C3";
+      ctx.font = "bold 24px Inter, sans-serif";
+      ctx.fillText("NEIGHBORHOOD BREAKDOWN", 105, 825);
+
+      let startY = 865;
+      areas.forEach(a => {
+        ctx.fillStyle = "#FDFBF7";
+        ctx.font = "600 23px Inter, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(a.shortName, 105, startY);
+
+        ctx.fillStyle = "#FBBF24";
+        ctx.textAlign = "right";
+        ctx.fillText(`${a.visited}/${a.total} (${Math.round(a.percentage)}%)`, W - 105, startY);
+
+        // Bar
+        ctx.fillStyle = "#292524";
+        roundRect(ctx, 105, startY + 12, W - 210, 14, 7, true, false);
+        if (a.visited > 0) {
+          ctx.fillStyle = "#10B981";
+          const w = Math.max(14, ((W - 210) * a.percentage) / 100);
+          roundRect(ctx, 105, startY + 12, w, 14, 7, true, false);
+        }
+
+        startY += 66;
+      });
+
+      // Footer
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#A8A29E";
+      ctx.font = "500 22px Inter, sans-serif";
+      ctx.fillText("Rebels Abú • Share your score with the group chat!", W / 2, 1275);
+
+      // Trigger Download
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.download = `cork-pubs-scorecard-${visited}-of-${total}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Scorecard PNG downloaded! Ready to share.");
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    // Toast notification helper
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "pointer-events-auto bg-stout-900 text-parchment-50 border border-stout-700 px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 transition-all duration-300";
+      toast.innerHTML = `<span class="text-emerald-400 font-bold">✓</span> <span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedProgress();
+
+      const searchInput = document.getElementById("search-input");
+      const clearBtn = document.getElementById("clear-search-btn");
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        if (searchQuery.trim().length > 0) {
+          clearBtn.classList.remove("hidden");
+        } else {
+          clearBtn.classList.add("hidden");
+        }
+        refreshAll();
+      });
+
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
